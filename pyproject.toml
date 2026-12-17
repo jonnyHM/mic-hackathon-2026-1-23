@@ -7,7 +7,7 @@ name = "aidic"
 version = "0.1.0"
 description = "Live displacement and strain from SEM/optical image series with per-node confidence, adaptive GP-guided DIC and early warning (ML for Microscopy Hackathon 2026, challenge 1.23)"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
   "numpy>=1.26",
   "scipy>=1.11",

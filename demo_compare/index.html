@@ -101,7 +101,7 @@ footer{color:var(--mute);font-size:14px;margin-top:30px;max-width:80ch}
 <p class="sub">Averages over all load steps of each situation, from the same run as the panels. Error = distance between measured and true displacement (pixels), outside the crack itself. Shorter bar is better.</p>
 <div class="score" id="score"></div>
 </section>
-<footer>Classical DIC: 31 px subsets, zero-normalised cross-correlation with inverse-compositional Gauss-Newton, each image started from the previous result. Ours: same correlation engine, but only on the patches a Gaussian-process uncertainty map picks, started from DIS optical flow, with scan-row correction, a confidence map and an early-warning statistic. Code and full tables: github.com/jonnyHM/mic-hackathon-2026-1-23. Times are per image on a shared 4-core CPU in Python; the ratio between the two matters more than the absolute value.</footer>
+<footer>Classical DIC: 31 px subsets, zero-normalised cross-correlation with inverse-compositional Gauss-Newton, each image started from the previous result; in the scan-distortion test it gets the same scan-row correction as ours. Ours: same correlation engine, but only on the patches a Gaussian-process uncertainty map picks, started from DIS optical flow, with scan-row correction, a confidence map and an early-warning statistic. Code and full tables: github.com/jonnyHM/mic-hackathon-2026-1-23. Times are per image on a shared 4-core CPU in Python; the ratio between the two matters more than the absolute value.</footer>
 </div>
 </main>
 <script>

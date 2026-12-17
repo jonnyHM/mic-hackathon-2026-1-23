@@ -40,7 +40,7 @@ Synthetic image sequences with an exact known displacement field. Error = root-m
 
 Scan-distortion row: both methods use the same row-wise scan correction (`results/testset_summary_final_T08_sem_drift_scan.md`); without it both are at about 0.30 px. Classical DIC here means 31 px subsets, reference mode, started from the previous image's result.
 
-- **Held-out test set** (15 cases, settings frozen before scoring): lower error than classical DIC in 11 of 14 cases over 3 random seeds (12 of 15 in the single frozen run). Mean 0.0348 ± 0.0017 px vs 0.0428 ± 0.0005 px, 629 vs 1603 ms per image (95 % confidence interval).
+- **Held-out test set** (15 cases, settings frozen before scoring): lower error than classical DIC in 11 of 14 cases over 3 random seeds (12 of 15 in the single frozen run). Mean over 13 cases, 3 seeds each: 0.0348 ± 0.0017 px vs 0.0428 ± 0.0005 px, 629 vs 1603 ms per image (95 % confidence interval). The mean leaves out T10 (15 % strain, reported on its own: 0.17 px vs 20.2 px, because classical DIC loses track and would dominate any mean) and T15 (added after the 3-seed runs and scored once).
 - **Early warning:** the precursor crack is flagged 6 images before it opens, with 0 false alarms in the cases without damage.
 - **Real SEM textures** (real image crops deformed with a known field, 2 px drift and scan distortion): classical DIC loses track (1.5-11 px), ours stays at 0.14-0.73 px.
 - **Real open SEM data** (Smith et al. 2026, Zenodo 10.5281/zenodo.16633511, CC BY 4.0; titanium, nano-speckle, 3 held-out fields x 9-11 load steps, no ground truth, so full DIC is the reference): ours gives the same mean strain as full DIC (within 0.003 percentage points on 2 fields) at 6.4-7.0 s vs 11.6-14.0 s per 2048 x 2048 image. On the third field the two disagree at the 4 steps with 73-81 px shifts; not resolved.
@@ -64,7 +64,7 @@ Scan-distortion row: both methods use the same row-wise scan correction (`result
 - Speed: results are ready in 0.5-10 s per image, far below an SEM frame time (30.4 min); camera frame rates (several images per second) were not tested.
 
 ## Run it on your own computer
-Tested from a clean clone on Linux (Python 3.13, 4 CPU cores, 15 GB memory, no GPU) on 17 Dec 2026; the commands are the same on Windows (PowerShell lines given). No GPU is needed. RAM: 4 GB is enough for the demo and the test set. Disk: about 0.7 GB for the repository; the Python packages take about 6 GB on Linux because pip's default PyTorch includes GPU libraries (much less on Windows and macOS). Needs Python 3.10-3.13 and `git`.
+Tested from a clean clone on Linux (Python 3.13, 4 CPU cores, 15 GB memory, no GPU) on 17 Dec 2026; the commands are the same on Windows (PowerShell lines given). No GPU is needed. RAM: 4 GB is enough for the demo and the test set. Disk: about 0.7 GB for the repository; the Python packages take about 6 GB on Linux because pip's default PyTorch includes GPU libraries (much less on Windows and macOS). Needs Python 3.12 or 3.13 (the pinned numpy 2.5.5 has no build for older versions) and `git`.
 
 **1. Set up** (about 1 min plus downloads)
 ```bash
@@ -79,7 +79,7 @@ pip install -e .                                         # installs the `aidic` 
 ```bash
 aidic demo --out results_demo
 ```
-Expected: four images processed (about 0.3 s each), then `results_demo/index.html` (open it in a browser; on Windows `start results_demo\index.html`) and `results_demo/summary.csv` with one row per image (mean strain, confidence about 0.98, warnings).
+Expected: four images processed (0.3-0.8 s each on an idle 2-4 core CPU), then `results_demo/index.html` (open it in a browser; on Windows `start results_demo\index.html`) and `results_demo/summary.csv` with one row per image (mean strain, mean confidence 0.98 for the first two images, then 0.64 and 0.53 as strain concentrates and a crack opens in images 3 and 4, warnings).
 
 **3. Your own images**
 

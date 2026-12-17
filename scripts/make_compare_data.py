@@ -1,6 +1,7 @@
 """Data for the side-by-side page (demo_compare/): classical full DIC vs our method on six scenarios.
-python scripts/make_compare_data.py -> demo_compare/data.json
-Classical = subset DIC (31 px subsets, ZNCC + IC-GN) on every node, each frame started from the previous result.
+python scripts/make_compare_data.py [--only scan] -> demo_compare/data.json (--only rebuilds one scenario in place)
+Classical = subset DIC (31 px subsets, ZNCC + IC-GN) on every node, each frame started from the previous result;
+in the scan-distortion scenario it gets the same row-wise scan correction as ours (dic.fields.ScanCorrected).
 Ours = dic.api.LiveDIC (GP-DIC with optical-flow start, scan-row correction, confidence, early warning).
 Scenarios are held-out test cases (seeds 100+) plus one 'few large load steps' sequence (seed 400).
 Everything on the page is MEASURED from this run."""
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 from dic.api import LiveDIC  # noqa: E402
 from dic.bench import load_cfg  # noqa: E402
-from dic.fields import FullDIC, Grid, equivalent_strain, strain_from_grid  # noqa: E402
+from dic.fields import FullDIC, Grid, ScanCorrected, equivalent_strain, strain_from_grid  # noqa: E402
 from dic.synth import SeqParams, displacement, gt_strain, load_of, make_sequence, near_crack  # noqa: E402
 from score_testset import load_case  # noqa: E402
 
@@ -44,8 +45,13 @@ def jpg(img):
     return base64.b64encode(cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 72])[1]).decode()
 
 
-out = dict(grid=57, emax=EMAX, errmax=0.3, scenarios=[])
+import argparse  # noqa: E402
+ap = argparse.ArgumentParser(); ap.add_argument("--only", default=None); a = ap.parse_args()
+DATA = ROOT / "demo_compare" / "data.json"
+out = json.loads(DATA.read_text()) if a.only else dict(grid=57, emax=EMAX, errmax=0.3, scenarios=[])
 for key, case, title, text in SCEN:
+    if a.only and key != a.only:
+        continue
     if case:
         frames, p = load_case(ROOT / "data" / "testset", case)
     else:
@@ -54,6 +60,8 @@ for key, case, title, text in SCEN:
     g = Grid()
     X, Y = g.X.astype(float), g.Y.astype(float)
     dic = FullDIC(frames[0], g, warm=True)
+    if key == "scan":  # same row correction for both methods, so the comparison is fair
+        dic = ScanCorrected(dic)
     ours = LiveDIC(frames[0], cfg=load_cfg(flow="always", flow_prior=True), step=8, margin=28)
     sc = dict(key=key, title=title, text=text, n=len(frames) - 1, frames=[])
     onset = None
@@ -76,6 +84,9 @@ for key, case, title, text in SCEN:
             warn=len(o["warning_regions"]), eta=(float(np.nanmin(o["eta_frames"])) if np.isfinite(o["eta_frames"]).any() else None)))
         print(key, n, sc["frames"][-1]["rmse_d"], sc["frames"][-1]["rmse_o"], sc["frames"][-1]["ms_d"], sc["frames"][-1]["ms_o"], flush=True)
     sc["crack_onset"] = onset
-    out["scenarios"].append(sc)
-(ROOT / "demo_compare" / "data.json").write_text(json.dumps(out, separators=(",", ":")))
-print("wrote", (ROOT / "demo_compare" / "data.json").stat().st_size)
+    if a.only:
+        out["scenarios"] = [sc if s["key"] == key else s for s in out["scenarios"]]
+    else:
+        out["scenarios"].append(sc)
+DATA.write_text(json.dumps(out, separators=(",", ":")))
+print("wrote", DATA.stat().st_size)

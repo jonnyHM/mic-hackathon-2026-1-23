@@ -15,7 +15,7 @@ Processing scheme: `figures/processing_scheme.png` / `.svg` (`scripts/make_schem
 
 ## Quickstart (Windows, CPU laptop)
 
-Needs Python 3.10-3.13 from python.org (tick "Add python.exe to PATH") and git. In PowerShell:
+Needs Python 3.12 or 3.13 from python.org (the pinned numpy 2.5.5 has no build for 3.10 or 3.11) (tick "Add python.exe to PATH") and git. In PowerShell:
 
 ```powershell
 git clone https://github.com/jonnyHM/mic-hackathon-2026-1-23.git
