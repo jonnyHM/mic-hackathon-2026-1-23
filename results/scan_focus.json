@@ -1,0 +1,29 @@
+{
+ "N_low": 5,
+ "frame_min_full": 30.4,
+ "assumption": "time proportional to area x averages, no overhead",
+ "scattered": {
+  "area_frac_mean": 0.144,
+  "area_frac_max": 0.348,
+  "frame_min": 8.18,
+  "saving": 0.731
+ },
+ "one_rect": {
+  "area_frac_mean": 0.555,
+  "area_frac_max": 1.0,
+  "frame_min": 20.66,
+  "saving": 0.32
+ },
+ "k_rects": {
+  "area_frac_mean": 0.495,
+  "area_frac_max": 0.999,
+  "frame_min": 18.85,
+  "saving": 0.38
+ },
+ "focus_k_rects": {
+  "area_frac_mean": 0.314,
+  "area_frac_max": 0.716,
+  "frame_min": 13.35,
+  "saving": 0.561
+ }
+}

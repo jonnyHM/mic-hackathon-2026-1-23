@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live strain from SEM images</title>
+<meta name="claude:search" content="Interactive demo of live displacement and strain measurement during a simulated mechanical test. A speckle image sequence plays with the strain map, the correlated subsets, a confidence overlay, early-warning hotspots and crack flags drawn on top, next to runtime counters and a virtual extensometer chart. Similar to digital image correlation (DIC) software with a live view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1626);--ink:light-dark(#121212,#e9edf5);--mute:light-dark(#5b6170,#a3acbf);--navy:light-dark(#1c2f6e,#8fa8ff);--red:#e3120b;--panel:light-dark(#eef1f8,#17213a);--rule:light-dark(#d5dae6,#2a3656)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header{border-top:6px solid var(--navy)}
+h1{font:600 clamp(30px,4.2vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 8px;max-width:22ch}
+.lede{color:var(--mute);max-width:70ch;margin:0}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);max-width:1240px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#000;border-radius:6px;overflow:hidden;aspect-ratio:1}
+canvas{display:block;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button,select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+button.primary{background:var(--navy);color:light-dark(#fff,#0f1626);border-color:var(--navy)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+input[type=range]{flex:1 1 200px;accent-color:var(--navy);min-height:44px}
+.layers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.layers label{display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:6px;background:var(--panel);font-size:14px;cursor:pointer;min-height:44px}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.readout div{background:var(--bg);padding:12px 14px}
+.readout b{display:block;font:600 clamp(24px,3vw,34px)/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;transition:color .4s ease-out}
+.readout span{font-size:13px;color:var(--mute)}
+.readout b.hot{color:var(--red)}
+h2{font:600 20px/1.2 "Source Serif 4",Georgia,serif;margin:22px 0 8px}
+.chart{width:100%;height:170px;display:block}
+.log{list-style:none;margin:0;padding:0;font-size:14px;max-height:240px;overflow:auto}
+.log li{padding:8px 10px;border-left:4px solid var(--navy);background:var(--panel);margin-bottom:6px;border-radius:0 6px 6px 0;animation:in .45s cubic-bezier(.2,.8,.2,1.15) both}
+.log li.warn{border-color:var(--red)}
+.log li em{font-style:normal;color:var(--mute)}
+@keyframes in{from{opacity:0;transform:translateX(-14px) scale(.98)}to{opacity:1;transform:none}}
+.key{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.ramp{width:140px;height:10px;border-radius:3px}
+.note{font-size:13px;color:var(--mute);margin-top:18px;max-width:75ch}
+.banner{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pill{background:rgba(15,22,38,.82);color:#fff;font:500 13px Inter,sans-serif;padding:6px 10px;border-radius:20px;transform:scale(.6);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s ease-out}
+.pill.on{transform:scale(1);opacity:1}
+.pill.red{background:var(--red)}
+#loading{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>Strain map, confidence and crack warning, one image at a time</h1>
+<p class="lede">A simulated tensile test: 40 load steps, a localising band, a weak spot and a crack that announces itself as a growing strain hotspot. Each frame the method places a few subsets where the field needs them, fills the rest with its prediction, and flags what it is unsure about. Data: synthetic sequence with exact ground truth (sample data).</p>
+<p id="loading">Loading frames…</p>
+</header>
+<section class="band" style="padding-top:0">
+<main>
+<div>
+  <div class="stage"><canvas id="cv" width="1024" height="1024" aria-label="Specimen image with strain overlay"></canvas>
+    <div class="banner"><span class="pill" id="pWarn">Hotspot</span><span class="pill red" id="pFc">Crack forecast</span><span class="pill red" id="pCrack">Crack</span><span class="pill" id="pFocus">Focus drifting</span></div>
+  </div>
+  <div class="ctl">
+    <button class="primary" id="play" type="button">Pause</button>
+    <input type="range" id="scrub" min="1" max="40" value="1" aria-label="Load step">
+    <select id="speed" aria-label="Playback speed"><option value="700">Slow</option><option value="350" selected>Normal</option><option value="150">Fast</option></select>
+  </div>
+  <div class="layers" id="layers">
+    <label><input type="radio" name="map" value="eeq" checked> Our strain</label>
+    <label><input type="radio" name="map" value="eeq_full"> Full DIC</label>
+    <label><input type="radio" name="map" value="eeq_true"> Ground truth</label>
+    <label><input type="radio" name="map" value="conf"> Confidence</label>
+    <label><input type="radio" name="map" value="none"> Image only</label>
+    <label><input type="checkbox" id="showNodes" checked> Subsets</label>
+  </div>
+  <div class="key"><canvas class="ramp" id="ramp" width="140" height="10"></canvas><span id="rampLbl">equivalent strain 0 – 6 %</span><span>· dots: correlated subsets · red squares: classical fallback · rings: warnings</span></div>
+</div>
+<div>
+  <div class="readout">
+    <div><b id="rLoad">–</b><span>load step</span></div>
+    <div><b id="rSpeed">–</b><span>faster than full DIC (this frame)</span></div>
+    <div><b id="rMs">–</b><span>ms per frame, ours</span></div>
+    <div><b id="rMsF">–</b><span>ms per frame, full DIC</span></div>
+    <div><b id="rSub">–</b><span>of subsets correlated</span></div>
+    <div><b id="rErr">–</b><span>RMSE vs truth, ours / full DIC</span></div>
+  </div>
+  <h2>Virtual extensometer</h2>
+  <svg class="chart" id="chart" role="img" aria-label="Extensometer strain versus load step"></svg>
+  <div class="key"><span style="color:var(--navy)">━ ours</span><span>┅ ground truth</span></div>
+  <h2>Live events</h2>
+  <ul class="log" id="log"></ul>
+</div>
+</main>
+<p class="note" id="note"></p>
+</section>
+<script>
+{
+const $ = id => document.getElementById(id);
+const VIR = [[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+const cmap = t => { t = Math.max(0, Math.min(1, t)) * 4; const i = Math.min(3, Math.floor(t)), f = t - i, a = VIR[i], b = VIR[i + 1]; return [0,1,2].map(k => Math.round(a[k] + (b[k] - a[k]) * f)); };
+const cmapConf = t => { t = Math.max(0, Math.min(1, t)); return [Math.round(227 * (1 - t) + 28 * t), Math.round(18 * (1 - t) + 47 * t + 120 * t), Math.round(11 * (1 - t) + 110 * t)]; };
+const dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let D = null, imgs = [], k = 1, playing = true, timer = null, mapKey = "eeq", shown = new Set(), pulse = 0;
+const cv = $("cv"), ctx = cv.getContext("2d"), off = document.createElement("canvas"), octx = off.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function ramp() { const c = $("ramp").getContext("2d"); for (let x = 0; x < 140; x++) { const [r,g,b] = mapKey === "conf" ? cmapConf(x / 139) : cmap(x / 139); c.fillStyle = `rgb(${r},${g},${b})`; c.fillRect(x, 0, 1, 10); } $("rampLbl").textContent = mapKey === "conf" ? "confidence 0 – 1 (P(error < 0.05 px))" : `equivalent strain 0 – ${Math.round(D.emax * 100)} %`; }
+
+function draw() {
+  const f = D.frames[k - 1], W = cv.width, H = cv.height, [gh, gw] = D.grid;
+  ctx.drawImage(imgs[k], 0, 0, W, H);
+  const sx = W / D.W, sy = H / D.H;
+  const x0 = (D.x0 - D.step / 2) * sx, y0 = (D.y0 - D.step / 2) * sy, cw = gw * D.step * sx, ch = gh * D.step * sy;
+  if (mapKey !== "none") {
+    const a = dec(f[mapKey]); off.width = gw; off.height = gh; const im = octx.createImageData(gw, gh);
+    for (let i = 0; i < a.length; i++) { const [r,g,b] = mapKey === "conf" ? cmapConf(a[i] / 255) : cmap(a[i] / 255); im.data.set([r, g, b, 175], i * 4); }
+    octx.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, x0, y0, cw, ch);
+  }
+  if ($("showNodes").checked) {
+    const st = dec(f.stage);
+    for (let i = 0; i < st.length; i++) { if (!st[i]) continue; const r = Math.floor(i / gw), c = i % gw, px = (D.x0 + c * D.step) * sx, py = (D.y0 + r * D.step) * sy;
+      if (st[i] === 9) { ctx.strokeStyle = "#e3120b"; ctx.lineWidth = 2; ctx.strokeRect(px - 5, py - 5, 10, 10); }
+      else { ctx.fillStyle = st[i] === 1 ? "rgba(255,255,255,.9)" : "rgba(160,190,255,.95)"; ctx.beginPath(); ctx.arc(px, py, 2.6, 0, 7); ctx.fill(); } }
+  }
+  const crack = dec(f.crack); ctx.fillStyle = "rgba(227,18,11,.85)";
+  for (let i = 0; i < crack.length; i++) if (crack[i]) { const r = Math.floor(i / gw), c = i % gw; ctx.fillRect((D.x0 + c * D.step - 4) * sx, (D.y0 + r * D.step - 4) * sy, 8 * sx, 8 * sy); }
+  const s = 1 + (reduce ? 0 : 0.08 * Math.sin(pulse));
+  for (const g of f.fc_regions || []) ring(g, sx, sy, "#e3120b", s, true);
+  for (const g of f.regions) ring(g, sx, sy, "#ffffff", s, false);
+}
+function ring(g, sx, sy, col, s, dashed) {
+  const px = (D.x0 + g.col * D.step) * sx, py = (D.y0 + g.row * D.step) * sy, rad = (Math.sqrt(g.size) * D.step * 0.9 + 18) * sx * s;
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3; if (dashed) ctx.setLineDash([10, 7]);
+  ctx.beginPath(); ctx.arc(px, py, rad, 0, 7); ctx.stroke(); ctx.restore();
+}
+
+function chart() {
+  const svg = $("chart"), W = svg.clientWidth || 400, H = 170, p = 34;
+  const n = D.frames.length, ys = D.frames.flatMap(f => [f.ext, f.ext_true]), ymax = Math.max(...ys) * 1.1 || 1;
+  const X = i => p + (W - p - 8) * i / (n - 1), Y = v => H - 22 - (H - 34) * v / ymax;
+  const line = (key, upto) => D.frames.slice(0, upto).map((f, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(f[key]).toFixed(1)}`).join("");
+  const ticks = [0, ymax / 2, ymax].map(v => `<text x="2" y="${Y(v) + 4}" font-size="12" fill="currentColor" opacity=".6">${(v * 100).toFixed(2)}%</text>`).join("");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `${ticks}<line x1="${p}" x2="${W - 8}" y1="${H - 22}" y2="${H - 22}" stroke="currentColor" opacity=".25"/>
+  <path d="${line("ext_true", n)}" fill="none" stroke="currentColor" stroke-dasharray="4 4" opacity=".55"/>
+  <path d="${line("ext", k)}" fill="none" stroke="var(--navy)" stroke-width="2.5"/>
+  <circle cx="${X(k - 1)}" cy="${Y(D.frames[k - 1].ext)}" r="5" fill="var(--navy)"/>
+  <text x="${W - 8}" y="${H - 6}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">load step</text>`;
+}
+const chartObs = new ResizeObserver(() => D && chart());
+
+function log(key, html, warn) { if (shown.has(key)) return; shown.add(key); const li = document.createElement("li"); if (warn) li.className = "warn"; li.innerHTML = html; $("log").prepend(li); }
+
+function update() {
+  const f = D.frames[k - 1];
+  $("rLoad").textContent = `${k} / ${D.n}`;
+  $("rMs").textContent = Math.round(f.ms); $("rMsF").textContent = Math.round(f.ms_full);
+  $("rSpeed").textContent = (f.ms_full / f.ms).toFixed(1) + "×";
+  $("rSub").textContent = Math.round(100 * f.subsets / f.nodes) + " %";
+  $("rErr").textContent = `${f.rmse.toFixed(3)} / ${f.rmse_full.toFixed(3)}`;
+  const hasWarn = f.regions.length > 0, hasFc = (f.fc_regions || []).length > 0, hasCrack = atob(f.crack).includes("\u0001"), blur = f.sharp < 0.85;
+  $("pWarn").classList.toggle("on", hasWarn); $("pFc").classList.toggle("on", hasFc); $("pCrack").classList.toggle("on", hasCrack); $("pFocus").classList.toggle("on", blur);
+  $("rSpeed").classList.toggle("hot", false);
+  const xy = g => `x ${Math.round((D.x0 + g.col * D.step) * D.pixel_um)} µm, y ${Math.round((D.y0 + g.row * D.step) * D.pixel_um)} µm`;
+  if (hasFc) { const g = f.fc_regions[0]; log("fc", `<b>Step ${k}: crack forecast.</b> Strain at ${xy(g)} projected to exceed 2 % excess within ${g.eta} steps. <em>Application: stop the test or hold the load.</em>`, true); }
+  if (hasWarn) for (const g of f.regions) { const key = "w" + Math.round(g.col / 4) + "_" + Math.round(g.row / 4); log(key, `<b>Step ${k}: hotspot</b> at ${xy(g)}, ${(g.excess * 100).toFixed(1)} % above the specimen average. <em>Application: region of interest for a higher-magnification image.</em>`, false); }
+  if (hasCrack) log("crack", `<b>Step ${k}: crack flagged</b> (correlation lost). Those subsets fall back to classical DIC with confidence 0.`, true);
+  if (blur) log("blur", `<b>Step ${k}: image sharpness ${(f.sharp * 100).toFixed(0)} % of the reference.</b> <em>Application: early problem detection (focus drift).</em>`, true);
+  if (Math.hypot(...f.drift) > 2) log("drift", `<b>Step ${k}: image drift ${Math.hypot(...f.drift).toFixed(1)} px</b> since the start, compensated. <em>Application: early problem detection.</em>`, false);
+  $("scrub").value = k; chart(); draw();
+}
+function tick() { k = k >= D.n ? 1 : k + 1; if (k === 1) { shown.clear(); $("log").innerHTML = ""; } update(); }
+function setPlay(on) { playing = on; $("play").textContent = on ? "Pause" : "Play"; clearInterval(timer); if (on) timer = setInterval(tick, +$("speed").value); }
+$("play").addEventListener("click", () => setPlay(!playing));
+$("speed").addEventListener("change", () => setPlay(playing));
+$("scrub").addEventListener("input", e => { setPlay(false); k = +e.target.value; update(); });
+$("showNodes").addEventListener("change", draw);
+document.querySelectorAll("input[name=map]").forEach(r => r.addEventListener("change", e => { mapKey = e.target.value; ramp(); draw(); }));
+document.addEventListener("keydown", e => { if (!D || e.target.tagName === "INPUT" && e.target.type === "range") return; if (e.key === "ArrowRight") { setPlay(false); k = Math.min(D.n, k + 1); update(); } if (e.key === "ArrowLeft") { setPlay(false); k = Math.max(1, k - 1); update(); } });
+function anim() { pulse += 0.12; if (D && playing && !reduce) draw(); requestAnimationFrame(anim); }
+
+fetch("data.json").then(async r => {
+  const total = +r.headers.get("content-length") || 0, rd = r.body.getReader(); let got = 0, parts = [];
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $("loading").textContent = `Loading frames… ${(got / 1e6).toFixed(1)} MB${total ? " of " + (total / 1e6).toFixed(1) + " MB" : ""}`; }
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+}).then(async d => {
+  D = d; $("scrub").max = D.n;
+  imgs = await Promise.all(D.img.map(s => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = "data:image/jpeg;base64," + s; })));
+  $("loading").remove(); $("note").textContent = D.note || ""; ramp(); chartObs.observe($("chart")); update(); setPlay(!reduce); requestAnimationFrame(anim);
+}).catch(err => { $("loading").textContent = "Could not load data.json: " + err.message; });
+}
+</script>
+</body>

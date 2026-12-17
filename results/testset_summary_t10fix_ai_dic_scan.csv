@@ -1,0 +1,2 @@
+case,method,ms,frac_subsets,disp_rmse_all,disp_rmse_smooth,disp_rmse_band,disp_rmse_crack,eeq_rmse_all,cover90
+T10_large_deformation,ai_dic_scan,987.9629935666494,0.0,0.36546130520909004,0.36841048960094175,0.4894715937680419,nan,0.016376290810189674,0.93048117369447

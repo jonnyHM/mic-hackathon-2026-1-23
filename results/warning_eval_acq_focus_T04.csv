@@ -1,0 +1,2 @@
+case,acq,area40_mean,band_first_alarm,crack_first_alarm,crack_first_forecast,crack_flag_frame,crack_forecast_lead_frames,crack_lead_frames,crack_onset,crack_t_start_frame,false_alarm_frames,false_alarm_regions,forecast_false_alarm_frames,n_frames
+T04_combined,focus,0.757,14,19,19,22,0,0,19,18,1,1,3,30

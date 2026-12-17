@@ -1,0 +1,5 @@
+case,method,ms,frac_subsets,disp_rmse_all,disp_rmse_smooth,disp_rmse_band,disp_rmse_crack,eeq_rmse_all,cover90
+x2500_like,mixed_flow_scan,14323.13874,0.95774,0.10871,0.10057,0.18346,0.65635,0.0059,
+x2500_like,gp_dic_flow_scan,27117.83707,0.83585,0.76074,0.72586,1.28687,1.16978,0.01025,0.89457
+sem1000x_like,mixed_flow_scan,19928.29088,0.88258,0.11887,0.1123,0.18292,0.82567,0.00402,
+sem1000x_like,gp_dic_flow_scan,36738.25892,0.83385,0.36664,0.30289,0.97726,0.85106,0.00564,0.98809

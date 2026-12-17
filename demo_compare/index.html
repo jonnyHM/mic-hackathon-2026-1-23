@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classical DIC vs our method</title>
+<meta name="claude:search" content="Side-by-side comparison of classical digital image correlation and an uncertainty-guided method on six simulated tensile tests: smooth stretching, shear band, crack with warning signs, noisy images, scan distortion and large load steps. Two image panels play the same test with strain or error maps, live counters for time, work done and error, and a scoreboard of which method wins each scenario.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1430,#e9edf8);--mute:light-dark(#5a6383,#9aa5c7);--band:#0b1f4b;--navy:light-dark(#1c2f6e,#9fb4ff);--panel:light-dark(#f3f5fb,#101a3a);--line:light-dark(#dfe3ef,#24315c);--hot:#e0115f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 22px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+h1{font:700 clamp(30px,4.6vw,48px)/1.05 "Red Hat Display",sans-serif;margin:0 0 10px;max-width:22ch}
+header p{margin:0;max-width:70ch;color:#cfd8f5}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+.tabs button{font:600 15px "Red Hat Text";min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid #3c5199;background:transparent;color:#fff;cursor:pointer;transition:background .25s ease,color .25s ease}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--band)}
+.tabs button:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{padding:20px 0 40px}
+#story{font-size:17px;margin:0 0 14px;max-width:75ch}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;transition:opacity .35s ease}
+.stage.fade{opacity:.15}
+.side h2{font:700 20px "Red Hat Display";margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.side h2 span{font:500 14px "Red Hat Text";color:var(--mute)}
+.cv{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#000}
+canvas{width:100%;height:100%;display:block}
+.badge{position:absolute;left:10px;top:10px;padding:5px 11px;border-radius:16px;font:600 14px "Red Hat Text";background:var(--hot);color:#fff;transform:scale(0);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.badge.on{transform:scale(1)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.stat{background:var(--panel);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font:700 22px "Red Hat Display"}
+.stat small{color:var(--mute);font-size:13px}
+.better b{color:var(--navy)}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.ctrl button{min-height:44px;min-width:92px;border-radius:8px;border:0;background:var(--navy);color:var(--bg);font:600 15px "Red Hat Text";cursor:pointer}
+#slider{flex:1 1 220px;accent-color:#1c2f6e;height:44px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{display:flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;cursor:pointer;font-size:15px}
+.seg input{accent-color:#1c2f6e}
+.legend{display:flex;flex-wrap:wrap;gap:16px;align-items:center;color:var(--mute);font-size:14px}
+.bar{width:160px;height:10px;border-radius:5px}
+#step{font:600 15px "Red Hat Text";min-width:9ch}
+#verdict{margin:6px 0 0;padding:12px 14px;border-left:4px solid var(--hot);background:var(--panel);border-radius:0 8px 8px 0;font-size:16px}
+section{margin-top:34px}
+h3{font:700 26px/1.15 "Red Hat Display";margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px;max-width:75ch}
+.score{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:12rem minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .name{font-weight:600}
+.pair{display:grid;gap:4px}
+.ln{display:grid;grid-template-columns:5.5rem minmax(0,1fr) 5.2rem;gap:8px;align-items:center;font-size:14px}
+.ln i{display:block;height:12px;border-radius:6px;background:#9aa5c7;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.ln.o i{background:#1c2f6e}
+:root[data-theme=dark] .ln.o i{background:#9fb4ff}
+.ln span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.head{font-size:13px;color:var(--mute);font-weight:600}
+.win{font:600 13px "Red Hat Text";color:var(--hot)}
+footer{color:var(--mute);font-size:14px;margin-top:30px;max-width:80ch}
+#load{padding:40px 0;color:var(--mute)}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.stats b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Classical DIC against our method, on the same test</h1>
+<p>Both methods measure how a specimen stretches from images taken during a tensile test. Pick a situation, press play, and compare. Simulated tests with known true answers, so every error shown is real (sample data, measured on a 4-core laptop-class CPU).</p>
+<div class="tabs" id="tabs" role="group" aria-label="Situation"></div>
+</div></header>
+<main class="wrap">
+<div id="load">Loading measured data… <span id="prog">0 MB</span></div>
+<div id="app" hidden>
+<p id="story"></p>
+<div class="stage" id="stage">
+  <div class="side"><h2>Classical DIC <span>every patch, every image</span></h2>
+    <div class="cv"><canvas id="cd" width="512" height="512"></canvas></div>
+    <div class="stats" id="sd"></div></div>
+  <div class="side"><h2>Our method <span>computes where needed, warns early</span></h2>
+    <div class="cv"><canvas id="co" width="512" height="512"></canvas><div class="badge" id="badge">Warning: strain hotspot</div></div>
+    <div class="stats" id="so"></div></div>
+</div>
+<div class="ctrl">
+  <button id="play">Play</button>
+  <input id="slider" type="range" min="1" max="30" value="1" aria-label="Load step">
+  <span id="step"></span>
+  <div class="seg" role="radiogroup" aria-label="Show">
+    <label><input type="radio" name="lay" value="strain" checked>Strain</label>
+    <label><input type="radio" name="lay" value="error">Error vs truth</label>
+    <label><input type="radio" name="lay" value="truth">True strain</label>
+  </div>
+</div>
+<div class="legend" id="legend"></div>
+<p id="verdict"></p>
+
+<section>
+<h3>Who wins where</h3>
+<p class="sub">Averages over all load steps of each situation, from the same run as the panels. Error = distance between measured and true displacement (pixels), outside the crack itself. Shorter bar is better.</p>
+<div class="score" id="score"></div>
+</section>
+<footer>Classical DIC: 31 px subsets, zero-normalised cross-correlation with inverse-compositional Gauss-Newton, each image started from the previous result. Ours: same correlation engine, but only on the patches a Gaussian-process uncertainty map picks, started from DIS optical flow, with scan-row correction, a confidence map and an early-warning statistic. Code and full tables: github.com/jonnyHM/mic-hackathon-2026-1-23. Times are per image on a shared 4-core CPU in Python; the ratio between the two matters more than the absolute value.</footer>
+</div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+let D,S=0,F=1,playing=false,timer=null,layer="strain";
+const VIR=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+const lerpc=(t,stops)=>{t=Math.max(0,Math.min(1,t));const x=t*(stops.length-1),i=Math.min(Math.floor(x),stops.length-2),f=x-i;return stops[i].map((c,k)=>Math.round(c+(stops[i+1][k]-c)*f))};
+const ERR=[[255,255,255],[255,200,170],[230,80,60],[140,0,40]];
+const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const imgs={};
+function img(src){if(!imgs[src]){const im=new Image();im.src="data:image/jpeg;base64,"+src;imgs[src]=im}return imgs[src]}
+function draw(cv,fr,which){
+  const c=cv.getContext("2d"),W=cv.width,n=D.grid,cell=W*8/512,x0=W*28/512;
+  const im=img(fr.img);const go=()=>{c.globalAlpha=1;c.drawImage(im,0,0,W,W);
+    const key=layer==="truth"?"eq_t":layer==="error"?(which==="d"?"er_d":"er_o"):(which==="d"?"eq_d":"eq_o");
+    const a=dec(fr[key]);c.globalAlpha=.78;
+    for(let r=0;r<n;r++)for(let k=0;k<n;k++){const v=a[r*n+k]/255;const col=layer==="error"?lerpc(v,ERR):lerpc(Math.min(1,v*2),VIR);c.fillStyle=`rgb(${col})`;c.fillRect(x0+(k-.5)*cell,x0+(r-.5)*cell,cell+.6,cell+.6)}
+    c.globalAlpha=1;
+    if(which==="o"&&layer!=="truth"){const f=dec(fr.flags);
+      for(let r=0;r<n;r++)for(let k=0;k<n;k++){const v=f[r*n+k];if(v&2){c.fillStyle="#e0115f";c.fillRect(x0+(k-.35)*cell,x0+(r-.35)*cell,cell*.7,cell*.7)}
+        else if(v&1){c.strokeStyle="#fff";c.lineWidth=1.6;c.beginPath();c.arc(x0+k*cell,x0+r*cell,cell*.9,0,7);c.stroke()}}}};
+  if(im.complete&&im.naturalWidth)go();else im.addEventListener("load",go,{once:true});
+}
+function tween(el,to,fmt){const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now(),dur=matchMedia("(prefers-reduced-motion: reduce)").matches?0:260;
+  const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-(-2*k+2)**2/2;el.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function stats(id,ms,sub,err,better){
+  const el=$(id);if(!el.children.length)el.innerHTML=["ms","sub","err"].map(k=>`<div class="stat" data-k="${k}"><b data-v="0">0</b><small>${{ms:"ms per image",sub:"patches computed",err:"error vs truth (px)"}[k]}</small></div>`).join("");
+  const [a,b,c]=el.children;tween(a.firstChild,ms,v=>Math.round(v));tween(b.firstChild,sub*100,v=>Math.round(v)+" %");tween(c.firstChild,err,v=>v.toFixed(3));
+  a.classList.toggle("better",better.ms);c.classList.toggle("better",better.err)}
+function show(){
+  const sc=D.scenarios[S],fr=sc.frames[F-1];
+  draw($("cd"),fr,"d");draw($("co"),fr,"o");
+  stats("sd",fr.ms_d,1,fr.rmse_d,{ms:false,err:fr.rmse_d<fr.rmse_o});
+  stats("so",fr.ms_o,fr.sub_o,fr.rmse_o,{ms:fr.ms_o<fr.ms_d,err:fr.rmse_o<=fr.rmse_d});
+  $("badge").classList.toggle("on",fr.warn>0&&layer!=="truth");
+  $("step").textContent=`Image ${F} of ${sc.n}`;
+  let v="";
+  if(sc.key==="crack"){const fw=sc.frames.findIndex(f=>f.warn>0)+1;v=fw?`Our warning first appears at image ${fw}; the crack opens at image ${sc.crack_onset}. Classical DIC has no warning: the crack shows only once it is open.`:"No warning in this run."}
+  else{const md=avg(sc.frames,"rmse_d"),mo=avg(sc.frames,"rmse_o"),td=avg(sc.frames,"ms_d"),to=avg(sc.frames,"ms_o");
+    v=`Over the whole test: classical DIC ${md.toFixed(3)} px in ${Math.round(td)} ms, ours ${mo.toFixed(3)} px in ${Math.round(to)} ms per image. `+(mo<md*0.8?"Ours is more accurate.":md<mo*0.8?"Classical DIC is more accurate here.":"Accuracy is about the same.")+(to<td*0.8?` Ours is ${(td/to).toFixed(1)}x faster.`:"")}
+  $("verdict").textContent=v;
+  $("slider").max=sc.n;$("slider").value=F;
+}
+const avg=(a,k)=>a.reduce((s,f)=>s+f[k],0)/a.length;
+function setS(i){S=i;F=1;[...$("tabs").children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+  $("story").textContent=D.scenarios[i].text;$("stage").classList.add("fade");setTimeout(()=>{show();$("stage").classList.remove("fade")},180)}
+function legend(){$("legend").innerHTML=layer==="error"
+  ?`<span>error 0 px</span><span class="bar" style="background:linear-gradient(90deg,#fff,#ffc8aa,#e6503c,#8c0028)"></span><span>${D.errmax} px or more</span>`
+  :`<span>strain 0 %</span><span class="bar" style="background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725)"></span><span>${D.emax*50} % or more</span><span>· white rings: our warnings · pink squares: our crack flags</span>`}
+function score(){
+  const mx=Math.max(...D.scenarios.flatMap(s=>[avg(s.frames,"rmse_d"),avg(s.frames,"rmse_o")]).map(v=>Math.min(v,0.6)));
+  const mt=Math.max(...D.scenarios.flatMap(s=>[avg(s.frames,"ms_d"),avg(s.frames,"ms_o")]));
+  $("score").innerHTML=`<div class="row head"><span>Situation</span><span>Error (px)</span><span>Time per image (ms)</span></div>`+D.scenarios.map(s=>{
+    const ed=avg(s.frames,"rmse_d"),eo=avg(s.frames,"rmse_o"),td=avg(s.frames,"ms_d"),to=avg(s.frames,"ms_o");
+    const w=eo<ed*0.8?"ours more accurate":ed<eo*0.8?"classical more accurate":"accuracy about equal";
+    const ln=(lab,v,m,cls,f)=>`<div class="ln ${cls}"><span>${lab}</span><i style="width:${Math.max(2,Math.min(v,m)/m*100)}%"></i><span>${f(v)}</span></div>`;
+    return `<div class="row"><div><div class="name">${s.title}</div><div class="win">${w}${to<td*0.8?", ours faster":""}</div></div>
+    <div class="pair">${ln("classical",ed,mx,"d",v=>v.toFixed(3))}${ln("ours",eo,mx,"o",v=>v.toFixed(3))}</div>
+    <div class="pair">${ln("classical",td,mt,"d",v=>Math.round(v))}${ln("ours",to,mt,"o",v=>Math.round(v))}</div></div>`}).join("")}
+function stop(){playing=false;clearInterval(timer);$("play").textContent="Play"}
+$("play").onclick=()=>{if(playing)return stop();playing=true;$("play").textContent="Pause";if(F>=D.scenarios[S].n)F=0;
+  timer=setInterval(()=>{const n=D.scenarios[S].n;if(F>=n)return stop();F++;show()},D.scenarios[S].n<10?900:420)};
+$("slider").oninput=e=>{stop();F=+e.target.value;show()};
+document.querySelectorAll("input[name=lay]").forEach(r=>r.onchange=()=>{layer=r.value;legend();show()});
+fetch("data.json").then(async r=>{const rd=r.body.getReader();let got=0,parts=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$("prog").textContent=(got/1e6).toFixed(1)+" MB"}
+  const blob=new Blob(parts);D=JSON.parse(await blob.text());
+  $("tabs").innerHTML=D.scenarios.map((s,i)=>`<button aria-pressed="${i===0}">${s.title}</button>`).join("");
+  [...$("tabs").children].forEach((b,i)=>b.onclick=()=>{stop();setS(i)});
+  $("load").hidden=true;$("app").hidden=false;legend();score();setS(0)})
+.catch(e=>{$("load").textContent="Could not load the data: "+e.message});
+}
+</script>
+</body>
+</html>

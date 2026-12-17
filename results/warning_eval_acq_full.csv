@@ -1,0 +1,5 @@
+case,acq,area40_mean,band_first_alarm,crack_first_alarm,crack_first_forecast,crack_flag_frame,crack_forecast_lead_frames,crack_lead_frames,crack_onset,crack_t_start_frame,false_alarm_frames,false_alarm_regions,forecast_false_alarm_frames,n_frames,weak0_first_alarm,weak0_first_forecast,weak0_t_start_frame,weak1_first_alarm,weak1_first_forecast,weak1_t_start_frame,weak2_first_alarm,weak2_first_forecast,weak2_t_start_frame
+T13_precursor_crack,full,1.0,,13,14,23,5,6,19,18,0,0,0,30,,,,,,,,,
+T14_weak_spots,full,1.0,,,,,,,,,0,0,0,30,15,,6,19,,12,30,,18
+T15_everything,full,1.0,17,17,13,21,6,2,19,18,2,5,13,30,25,,12,,,,,,
+T01_uniform,full,1.0,,,,,,,,,0,0,0,30,,,,,,,,,

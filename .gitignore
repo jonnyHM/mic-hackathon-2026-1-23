@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+.env
+# large or regenerated data (see README: scripts regenerate everything)
+*.npz
+*.npy
+data/real/
+*.tif
+*.tiff
+*.bmp
+# models: only the released model is committed (git add -f models/aidic.pt)
+*.pt
+build/
+*.egg-info/
+# figures that show the owners' real images stay local
+figures/real_*
+figures/x2500_*
+data/testset_rep*/
+figures/realistic_vs_real.png
+data/train_cache/
+

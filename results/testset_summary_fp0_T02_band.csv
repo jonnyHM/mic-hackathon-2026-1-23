@@ -1,0 +1,2 @@
+case,method,ms,frac_subsets,disp_rmse_all,disp_rmse_smooth,disp_rmse_band,disp_rmse_crack,eeq_rmse_all,cover90
+T02_band,gp_dic_flowprior_scan,564.5799643333313,0.30188776033651377,0.03649415786898025,0.012891228320073164,0.10346061553127744,nan,0.004497851892430917,0.8946137273007081

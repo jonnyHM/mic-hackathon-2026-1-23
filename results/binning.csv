@@ -1,0 +1,13 @@
+case,bin,method,image_px,subset_px,ms,disp_rmse_px,eeq_rmse
+T04_combined,1,full_dic,262144,31,1762.0,0.0495,0.00491
+T04_combined,1,dis_flow,262144,31,25.2,0.0509,0.00459
+T04_combined,2,full_dic,65536,15,459.3,0.0485,0.00487
+T04_combined,2,dis_flow,65536,15,6.5,0.1376,0.00571
+T04_combined,4,full_dic,16384,7,114.9,0.079,0.00503
+T04_combined,4,dis_flow,16384,7,1.8,0.2081,0.00703
+T05_noise_high,1,full_dic,262144,31,2296.0,0.0598,0.00512
+T05_noise_high,1,dis_flow,262144,31,14.3,0.0587,0.00477
+T05_noise_high,2,full_dic,65536,15,317.6,0.0594,0.00511
+T05_noise_high,2,dis_flow,65536,15,9.7,0.1544,0.00602
+T05_noise_high,4,full_dic,16384,7,107.1,0.0993,0.00555
+T05_noise_high,4,dis_flow,16384,7,1.4,0.2168,0.0077

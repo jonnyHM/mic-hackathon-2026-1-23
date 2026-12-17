@@ -1,0 +1,8 @@
+case,crack_onset,first_edge_flag,first_zncc_flag,edge_false_flag_frames,n_frames,edge_ms
+T03_crack,19.0,24.0,22.0,0,30,13.8
+T04_combined,19.0,,22.0,0,30,14.8
+T13_precursor_crack,19.0,,24.0,0,30,12.1
+T01_uniform,,,,0,30,14.9
+T02_band,,,,0,30,15.7
+T14_weak_spots,,,,0,30,9.0
+T06_blur_focus,19.0,,24.0,0,30,5.3

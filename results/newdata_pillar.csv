@@ -1,0 +1,6 @@
+data,method,nodes,ms,frac_subsets,agree_px,frac_off_1px,exx_diff_pct,mean_exx_pct,mean_eyy_pct,ref_zncc_median,crack_flag_nodes,conf_mean
+pillar,classical_seeded_ref,11529,66139.7,1.0,0.0,0.0,0.0,0.757,-1.523,0.868,nan,nan
+pillar,classical_cold,11529,67566.9,1.0,76.6492,0.6459,100.918,0.466,0.384,0.868,nan,nan
+pillar,dis_flow,11529,336.0,0.0,20.329,0.1903,18.372,0.336,-1.42,0.868,nan,nan
+pillar,ours_gp_dic,11529,33127.8,0.891,29.943,0.4393,18.492,0.364,-1.73,0.868,0,0.057
+pillar,ours_gp_dic_raw_start,11529,34030.9,0.891,34.5619,0.2762,20.583,0.277,-1.459,0.868,0,0.053

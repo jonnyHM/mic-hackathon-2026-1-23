@@ -1,0 +1,9 @@
+image,status,condition,method,ms,frac_subsets,disp_rmse_all,disp_rmse_smooth,disp_rmse_band,disp_rmse_crack,eeq_rmse_all,cover90
+jon_image3,held-out,mild,ai_dic_semlike_scan,1467.83615,0.0,0.11865,0.10748,0.15823,0.22999,0.00743,0.98773
+jon_image3,held-out,sem_problems,ai_dic_semlike_scan,1327.94658,0.0,0.5021,0.4921,0.54255,0.6648,0.01104,0.88168
+jon_very_border_10kx,held-out,mild,ai_dic_semlike_scan,1389.29186,0.0,0.05369,0.04472,0.08909,0.09198,0.00679,0.99401
+jon_very_border_10kx,held-out,sem_problems,ai_dic_semlike_scan,1462.78543,0.0,0.15022,0.13817,0.21228,0.20958,0.0071,0.99141
+jon_image1,seen,mild,ai_dic_semlike_scan,1325.28743,0.0,0.12086,0.11021,0.1607,0.19685,0.00724,0.96189
+jon_image1,seen,sem_problems,ai_dic_semlike_scan,1392.35637,0.0,0.4626,0.44102,0.57699,0.55997,0.01062,0.97759
+saarland_1000x_ref,seen,mild,ai_dic_semlike_scan,1435.63837,0.0,0.05148,0.04308,0.08442,0.09091,0.00683,0.99187
+saarland_1000x_ref,seen,sem_problems,ai_dic_semlike_scan,1357.91657,0.0,0.1604,0.15214,0.19221,0.19744,0.00717,0.99265

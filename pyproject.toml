@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aidic"
+version = "0.1.0"
+description = "Live displacement and strain from SEM/optical image series with per-node confidence, adaptive GP-guided DIC and early warning (ML for Microscopy Hackathon 2026, challenge 1.23)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "opencv-python-headless>=4.8",
+  "matplotlib>=3.8",
+  "tifffile>=2023.7.10",
+]
+
+[project.optional-dependencies]
+ai = ["torch>=2.2"]          # trained network path (AI net); CPU wheel is enough
+bench = ["pandas>=2.0", "openpiv>=0.25"]
+test = ["pytest>=7"]
+
+[project.scripts]
+aidic = "dic.cli:main"
+
+[tool.setuptools]
+packages = ["dic"]
+
+[tool.setuptools.package-data]
+dic = ["resources/*.json", "resources/sample/*.png"]

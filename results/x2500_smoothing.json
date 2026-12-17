@@ -1,0 +1,22 @@
+{
+ "0": {
+  "zncc_median": 0.627,
+  "eeq_median": 0.01012,
+  "eeq_p90": 0.01507
+ },
+ "1.0": {
+  "zncc_median": 0.911,
+  "eeq_median": 0.01022,
+  "eeq_p90": 0.01513
+ },
+ "2.0": {
+  "zncc_median": 0.958,
+  "eeq_median": 0.0108,
+  "eeq_p90": 0.02121
+ },
+ "3.0": {
+  "zncc_median": 0.97,
+  "eeq_median": 0.01129,
+  "eeq_p90": 0.03579
+ }
+}
