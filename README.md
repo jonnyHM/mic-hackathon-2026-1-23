@@ -64,7 +64,7 @@ Scan-distortion row: both methods use the same row-wise scan correction (`result
 - Speed: results are ready in 0.5-10 s per image, far below an SEM frame time (30.4 min); camera frame rates (several images per second) were not tested.
 
 ## Run it on your own computer
-Tested from a clean clone on Linux (Python 3.13, 4 CPU cores, 15 GB memory, no GPU) on 17 Dec 2026; the commands are the same on Windows (PowerShell lines given). No GPU is needed. RAM: 4 GB is enough for the demo and the test set. Disk: about 0.7 GB for the repository; the Python packages take about 6 GB on Linux because pip's default PyTorch includes GPU libraries (much less on Windows and macOS). Needs Python 3.12 or 3.13 (the pinned numpy 2.5.5 has no build for older versions) and `git`.
+Tested from a clean clone on Linux (Python 3.13, 4 CPU cores, 15 GB memory, no GPU) on 17 Dec 2026; the commands are the same on Windows (PowerShell lines given). No GPU is needed. RAM: 4 GB is enough for the demo and the test set. Disk: about 0.7 GB for the repository, of which 160 MB are the two synthetic training sets `data/trainset_speckle_part1.npz` and `_part2.npz` (2000 image pairs each, made by `scripts/make_trainset.py`, split in two to stay under GitHub's 100 MB file limit; only needed to retrain the network); the Python packages take about 6 GB on Linux because pip's default PyTorch includes GPU libraries (much less on Windows and macOS). Needs Python 3.12 or 3.13 (the pinned numpy 2.5.5 has no build for older versions) and `git`.
 
 **1. Set up** (about 1 min plus downloads)
 ```bash
